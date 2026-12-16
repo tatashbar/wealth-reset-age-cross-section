@@ -1,6 +1,7 @@
 # Time Since a Wealth Reset from One Cross-Section: Identification and Minimax Rates
 
 Tohid Atashbar. Version 1.0, 16 December 2026. Not yet peer reviewed.
+DOI: https://doi.org/10.5281/zenodo.25305683 (all versions). Version 1.0: https://doi.org/10.5281/zenodo.25305684
 
 ## What this is
 
