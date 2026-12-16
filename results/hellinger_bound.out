@@ -1,0 +1,36 @@
+L=1 dM=9.927526 (exact rational pair)  2*dist on grid=9.927526  atoms 2/1
+L=2 dM=3.731699 (exact rational pair)  2*dist on grid=3.731699  atoms 2/2
+L=3 dM=1.469913 (exact rational pair)  2*dist on grid=1.469913  atoms 3/2
+L=4 dM=0.594293 (exact rational pair)  2*dist on grid=0.594293  atoms 3/3
+L=5 dM=0.244299 (exact rational pair)  2*dist on grid=0.244299  atoms 4/3
+L=6 dM=0.101614 (exact rational pair)  2*dist on grid=0.101614  atoms 4/4
+L=7 dM=0.042603 (exact rational pair)  2*dist on grid=0.042603  atoms 5/4
+L=8 dM=0.018004 (exact rational pair)  2*dist on grid=0.018004  atoms 5/5
+
+B = 1
+  L=1  H2 quadrature 5.47837e-03   certified upper 5.71458e-03
+  L=2  H2 quadrature 8.32050e-05   certified upper 8.42004e-05
+  L=3  H2 quadrature 7.25312e-07   certified upper 7.27781e-07
+  L=4  H2 quadrature 3.97247e-09   certified upper 3.98154e-09
+  L=5  H2 quadrature 1.46609e-11   certified upper 1.47762e-11
+  L=6  H2 quadrature 3.87878e-14   certified upper 4.32244e-14
+  L=7  H2 quadrature 7.79715e-17   certified upper 7.46517e-16
+  L=8  H2 quadrature 1.25476e-19   certified upper 5.20206e-16
+  n=   1000  Le Cam lower bound 1.3356 years, rounded down 1.33 (pair L=2)
+  n=  10000  Le Cam lower bound 0.6724 years, rounded down 0.67 (pair L=3)
+  n= 100000  Le Cam lower bound 0.5402 years, rounded down 0.54 (pair L=3)
+  n=1000000  Le Cam lower bound 0.2784 years, rounded down 0.27 (pair L=4)
+
+B = 2
+  L=1  H2 quadrature 2.83352e-02   certified upper 2.89445e-02
+  L=2  H2 quadrature 3.14490e-03   certified upper 3.17120e-03
+  L=3  H2 quadrature 2.97790e-04   certified upper 2.99822e-04
+  L=4  H2 quadrature 2.04842e-05   certified upper 2.05670e-05
+  L=5  H2 quadrature 1.03152e-06   certified upper 1.03391e-06
+  L=6  H2 quadrature 3.86816e-08   certified upper 3.87797e-08
+  L=7  H2 quadrature 1.13375e-09   certified upper 1.14173e-09
+  L=8  H2 quadrature 2.74826e-11   certified upper 2.84774e-11
+  n=   1000  Le Cam lower bound 0.3609 years, rounded down 0.36 (pair L=3)
+  n=  10000  Le Cam lower bound 0.1690 years, rounded down 0.16 (pair L=4)
+  n= 100000  Le Cam lower bound 0.0839 years, rounded down 0.08 (pair L=5)
+  n=1000000  Le Cam lower bound 0.0409 years, rounded down 0.04 (pair L=6)

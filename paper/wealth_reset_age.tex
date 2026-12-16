@@ -1,0 +1,957 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+% Latin Modern is used when it is installed; the paper also builds without it.
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pc}{\mathcal P}
+\newcommand{\Fc}{\mathcal F}
+\newcommand{\Wc}{\mathcal W}
+\newcommand{\cens}{\star}
+\newcommand{\erfc}{\operatorname{erfc}}
+\newcommand{\dist}{\operatorname{dist}}
+
+
+% Author-year citations without a bibliography program.
+\makeatletter
+\newcommand{\defref}[3]{\expandafter\def\csname rt@#1\endcsname{#2}\expandafter\def\csname ry@#1\endcsname{#3}}
+\newcommand{\citet}[1]{\csname rt@#1\endcsname\ (\csname ry@#1\endcsname)}
+\newcommand{\citealp}[2][]{\csname rt@#2\endcsname\ \csname ry@#2\endcsname\ifx&#1&\else, #1\fi}
+\newcommand{\citep}[2][]{(\def\cite@sep{}\@for\cite@k:=#2\do{\cite@sep\csname rt@\cite@k\endcsname\ \csname ry@\cite@k\endcsname\def\cite@sep{; }}\ifx&#1&\else, #1\fi)}
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{\section*{References}%
+  \list{}{\usecounter{enumiv}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}%
+  \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=\@m}{\endlist}
+\makeatother
+\defref{bb18}{Benhabib and Bisin}{2018}
+\defref{bs15}{Belomestny and Schoenmakers}{2015}
+\defref{schulmann21}{Schulmann}{2021}
+\defref{bbz11}{Benhabib, Bisin and Zhu}{2011}
+\defref{blanchard85}{Blanchard}{1985}
+\defref{bm05}{Butucea and Matias}{2005}
+\defref{em11}{Evans and Majumdar}{2011}
+\defref{fan91}{Fan}{1991}
+\defref{gllm16}{Gabaix, Lasry, Lions and Moll}{2016}
+\defref{kim14}{Kim}{2014}
+\defref{mz99}{Manrubia and Zanette}{1999}
+\defref{nguyen26}{Nguyen, Le, Bariletto and Ho}{2026}
+\defref{matias02}{Matias}{2002}
+\defref{meister06}{Meister}{2006}
+\defref{rivlin90}{Rivlin}{1990}
+\defref{teicher60}{Teicher}{1960}
+\defref{trefethen19}{Trefethen}{2019}
+\defref{tsybakov09}{Tsybakov}{2009}
+\defref{wy16}{Wu and Yang}{2016}
+\defref{wy20}{Wu and Yang}{2020}
+
+\emergencystretch=2em
+\allowdisplaybreaks[1]
+
+\hypersetup{pdfauthor={Tohid Atashbar},
+  pdftitle={Time since a wealth reset from one cross-section: identification and minimax rates}}
+
+\title{Time since a wealth reset from one cross-section:\\ identification and minimax rates}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version 1.0, 16 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Wealth models with resets (deaths, bankruptcies, new dynasties) tie the cross-section of wealth to
+the time since each household's last reset. We ask how much one cross-section can reveal about that time. In
+the simplest such model, log wealth since the reset is a Brownian motion with known volatility, observed with
+Gaussian noise and only inside a finite band. The law of the observations determines the distribution of the
+time since the reset when the noise variance is known, and also when it is unknown provided the youngest
+age in the population is known. Identification is far from estimation. With known noise variance the best worst-case
+error for mean age from $n$ observations is of order $\exp(-c\log n/\log\log n)$: slower than any power of
+$n$, although without the band the usual root-$n$ rate holds. With unknown noise variance the best rate for
+the variance and for mean age is $(\log\log n/\log n)^2$. Explicit estimators attain both rates and matching
+lower bounds hold. We also show that when volatility is unknown no number of cross-sections fixes the clock
+of a reset model. A numerical example gives the size of the effect at survey-scale samples.
+\end{abstract}
+
+\noindent\textbf{Keywords:} wealth distribution; random growth; resets; scale mixtures of normals;
+deconvolution; minimax rates; identification.
+
+\noindent\textbf{JEL codes:} C13, C14, D31, E21.
+
+\section{Introduction}\label{sec:intro}
+
+Many models of the wealth distribution combine random growth with resets. Between resets, log wealth moves
+like a random walk; at a reset (a death in a perpetual-youth economy, a bankruptcy, the start of a new
+dynasty or firm) it returns to a starting level. The stationary distribution of such a process has Pareto
+tails, and the speed at which the distribution moves after a change in policy depends on how often resets
+occur \citep{bbz11,bb18,gllm16}. Because the dispersion of a household's wealth grows with the time since its
+last reset, a cross-section of wealth carries information about the distribution of that time, and through it
+about the history of resets. How much information?
+
+This paper answers the question for the simplest model in which it can be posed sharply. Log wealth measured
+from the reset level is $\sigma W_U$, where $W$ is a standard Brownian motion and $U$ is the time since the
+last reset (the \emph{age}); we observe $Y=\sigma W_U+\tau Z'$, where $Z'$ is a standard normal variable that
+stands for measurement error and for dispersion of the starting level; and we see $Y$ only when $|Y|\le B$,
+otherwise only the fact that it fell outside the band. The age distribution $F$ is supported in a known
+interval $[a,b]$ with $0<a<b$. Conditional on $U$, $Y$ is normal with mean zero and variance $\tau^2+\sigma^2U$,
+so the observations are a \emph{scale mixture} of normal distributions, censored outside a band. The mean age
+$M=\E U$ is the object of interest; through Lemma~\ref{lem:hazard} the age distribution also gives the calendar
+path of reset intensities when the share of households ever reset is known.
+
+The results are as follows.
+\begin{enumerate}
+\item \emph{Identification} (Theorem~\ref{thm:id}). The law of one censored observation determines the
+distribution of the variance $V=\tau^2+\sigma^2U$. When $\sigma$ and $\tau$ are known it determines $F$. When
+$\tau$ is unknown and the youngest age $a$ is the lower end of the support of $F$, it determines $\tau^2$ and
+$F$. When $\sigma$ is unknown, only $\sigma^2U$ is identified unless both ends of the support are known
+(Proposition~\ref{prop:alias} shows that repeated cross-sections do not remove this problem).
+\item \emph{Known noise variance} (Theorem~\ref{thm:known}). The minimax mean absolute error $R_n$ for the mean
+age satisfies $\log(1/R_n)\asymp \log n/\log\log n$, that is, $\log(1/R_n)$ lies between two positive constant
+multiples of $\log n/\log\log n$ for all large $n$. The rate is slower than any power of $n$ but faster than
+any power of $1/\log n$. Without censoring, $(\overline{Y^2}-\tau^2)/\sigma^2$ estimates $M$ at rate
+$n^{-1/2}$, and no estimator does better than that order; the band alone causes the loss.
+\item \emph{Unknown noise variance} (Theorem~\ref{thm:unknown}). If the age density is bounded above and below on
+$[a,b]$, the minimax mean absolute errors for $\tau^2$ and for $M$ are both of order $(\log\log n/\log n)^2$.
+\end{enumerate}
+
+The upper bounds come from explicit estimators: unbiased estimators of the Taylor coefficients of the observed
+density on the band, which are moments of the precision $1/(2V)$, followed by polynomial approximation. The
+lower bounds come from pairs of age distributions whose precision laws share many moments; their observation laws
+are then extremely close. A numerical example (Section~\ref{sec:example}) with ages between one and thirty years
+gives the size of the lower bound for survey-scale samples: with the band $|Y|\le1$ and $10^5$ observations no
+estimator of mean age has worst-case error below half a year.
+
+The message for economists is about what a cross-section can carry. Pareto exponents and top shares of the
+stationary distribution are informative about ratios of growth and reset parameters, and transition
+dynamics are informative about speeds \citep{gllm16}. The calendar timing of resets, in contrast, enters a
+single cross-section only through a severely ill-posed inversion, and even the mean time since a reset is
+learned at a rate that makes large samples of little help once wealth is observed only in a band. With an
+unknown noise variance the rate is no better than an inverse square of $\log n$. Statements about
+the history of resets that rest on one cross-section of wealth therefore rest mainly on the assumptions that
+fix the volatility, the noise and the shape of the age distribution.
+
+\paragraph{Relation to earlier work.} Recovering the distribution of an independent random time from a sample of a
+Brownian motion stopped at that time is known as the statistical Skorohod embedding problem.
+\citet{bs15} solve it with the Mellin transform, as a multiplicative deconvolution, for a Brownian motion observed
+without noise on the whole line, and show that their convergence rates are optimal; \citet{schulmann21} extends the
+method to other self-similar processes. Our observations add a noise variance and a band, and our parameter is
+the mean of the random time, which without the band is estimated at the rate $n^{-1/2}$ when the noise variance is
+known. The questions here are therefore what the band and an unknown noise variance do to that rate.
+
+The statistical problem is also a nonparametric mixture, or deconvolution,
+problem with a Gaussian kernel. In deconvolution with supersmooth (for example Gaussian) errors the optimal
+rates are logarithmic \citep{fan91}. Estimation of normal mixtures and of their mixing distributions has
+nearly parametric rates for the mixture density \citep{kim14} and slow rates for the mixing distribution,
+obtained by the method of moments with best polynomial approximation \citep{wy20}; the same duality between
+best polynomial approximation and moment matching gives lower bounds for functional estimation
+\citep{wy16}. Our problem differs in two ways: the mixture is over scale, not location, and the observations
+are censored outside a fixed band, so that only the Taylor coefficients of the density at zero, not its
+moments, are available. The combination gives the $\exp(-c\log n/\log\log n)$ rate. When the noise variance is unknown, deconvolution becomes much harder:
+\citet{matias02} shows that pointwise density estimation with Gaussian noise of unknown variance has
+logarithmic minimax rates, \citet{bm05} find minimax rates for the noise level in a semiparametric
+convolution model, and \citet{meister06} shows that uniformly consistent estimation is impossible with a
+completely unknown variance and gives nearly optimal rates when the variance lies in a known compact interval.
+Theorem~\ref{thm:unknown} is a result of this type for a scale mixture, where identification comes from the
+known youngest age. A rate of the same form $\exp(-c\log n/\log\log n)$ appears for local features of the mixing
+distribution of Gaussian location mixtures \citep{nguyen26}, through the same interplay of analyticity and
+polynomial approximation. We have not found Theorems~\ref{thm:known} and~\ref{thm:unknown} stated in this
+literature, and they do not follow directly from the results cited, which concern location mixtures or
+uncensored data; but their proofs use only its standard tools (unbiased estimation of Taylor coefficients,
+best polynomial approximation, moment matching and two-point bounds), and we make no claim beyond the
+application of these tools to a censored scale mixture. Identifiability of normal mixtures goes back to
+\citet{teicher60}.
+
+On the economic side, random growth with resets produces Pareto tails \citep{mz99} and is a standard
+mechanism in models of the wealth distribution with finitely lived agents or dynasties
+\citep{blanchard85,bbz11,bb18}; \citet{gllm16} study the speed of transition dynamics in such models. In
+physics, diffusion with stochastic resetting is a large literature started by \citet{em11}. We do not model
+the economic decisions behind growth or resets; the contribution is a statement about what a cross-section
+generated by such models can and cannot reveal.
+
+\paragraph{Plan.} Section~\ref{sec:model} sets out the model and the link between ages and reset hazards.
+Section~\ref{sec:id} gives identification and the clock problem. Sections~\ref{sec:known} and~\ref{sec:unknown}
+give the rates. Section~\ref{sec:example} gives the numerical example and Section~\ref{sec:limits} the limits.
+Proofs are in the appendix.
+
+\section{Model}\label{sec:model}
+
+\paragraph{Resets and ages.} A household's log wealth, measured from a common reset level normalized to zero,
+evolves as $\sigma W$ between resets, where $W$ is a standard Brownian motion and $\sigma>0$ is the volatility.
+At a reset, log wealth returns to zero. At the survey date the time since the last reset is $U$, the age. We
+assume $U\in[a,b]$ with probability one for known $0<a<b$, and write $F$ for the distribution of $U$. The upper
+bound $b$ holds when the population is a group of households that were all reset after a common date (for
+example dynasties founded after a given year, or households formed after a given date); the lower bound
+$a$ holds when households younger than $a$ are not in the sample. In a stationary model with Poisson resets
+the age is exponential and unbounded; that case is outside the model (Section~\ref{sec:limits}).
+
+\paragraph{Observations.} Given $U$, the observed quantity is
+\begin{equation}\label{eq:Y}
+Y=\sigma W_U+\tau Z',
+\end{equation}
+where $Z'$ is standard normal, independent of $W$ and $U$, and $\tau>0$. The term $\tau Z'$ stands for
+measurement error in log wealth and for Gaussian dispersion of the starting level after a reset. Thus
+$Y\mid U\sim N(0,V)$ with $V=\tau^2+\sigma^2U$. The analyst sees
+\[
+O=\begin{cases} Y, & |Y|\le B,\\ \cens, & |Y|>B,\end{cases}
+\]
+for a known band $B>0$: wealth is recorded only between a lower and an upper limit, as with top-coding and
+the exclusion of very low or negative wealth, for which log wealth is not defined. The sample is $O_1,\dots,O_n$,
+independent and identically distributed. The censoring symbol counts in the sample size: the denominator is the whole
+sample, not only the households observed inside the band.
+
+\paragraph{Precision form.} Write $t=1/(2V)$ for the precision of an observation and $\Phi$ for the law of $t$.
+On $[a,b]$, $t$ lies in $[t_{lo},t_{hi}]$ with
+\[
+t_{lo}=\frac1{2(\tau^2+\sigma^2b)},\qquad t_{hi}=\frac1{2(\tau^2+\sigma^2a)} .
+\]
+The normal density with variance $1/(2t)$ is $\sqrt{t/\pi}\,e^{-ty^2}$, so the observed density on the band is
+\begin{equation}\label{eq:g}
+g(y)=\int\sqrt{\tfrac t\pi}\,e^{-ty^2}\,\Phi(dt),\qquad |y|\le B,
+\end{equation}
+and the probability of $\cens$ is $\int\erfc(B\sqrt t)\,\Phi(dt)$. The mean age is
+\begin{equation}\label{eq:M}
+M=\E U=\frac{\E V-\tau^2}{\sigma^2},\qquad \E V=\int\frac1{2t}\,\Phi(dt).
+\end{equation}
+The key quantities in the proofs are the \emph{precision moments}
+\begin{equation}\label{eq:J}
+J_j=\int t^{\,j+1/2}\,\Phi(dt),\qquad j=0,1,2,\dots
+\end{equation}
+
+\paragraph{Ages and reset hazards.} The age distribution summarizes the calendar history of resets. Suppose
+resets after the common start date arrive at the calendar intensity $r(s)$, and resets that matter happen
+only in the window $[T-b,T-a]$ before the survey date $T$. Let $\theta$ be the probability that a household
+had at least one reset in the window, and $F$, with density $f$, the age distribution of those that had one.
+
+\begin{lemma}\label{lem:hazard}
+For $a\le u\le b$, $r(T-u)=\theta f(u)/\bigl(1-\theta F(u)\bigr)$. If $\theta$ is known, the age density
+determines the reset intensity on the window, and conversely $f(u)=r(T-u)\exp\bigl(-\int_{T-u}^{T-a}r(s)\,ds\bigr)/\theta$.
+If $\theta$ is unknown, the law of the observations of households that had a reset does not depend on
+$\theta$, and different values of $\theta$ give different intensity paths.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:model}. Lemma~\ref{lem:hazard} is a translation, not an extra
+identification result: the intensity path is learned exactly as well as the age density is learned, and in the
+model of this paper the age density is learned far worse than its mean. We concentrate on the mean age.
+
+\paragraph{Classes of age distributions.} $\Pc[a,b]$ denotes all distributions on $[a,b]$. For
+$0<c<1/(b-a)<C$, $\Fc(c,C)$ denotes the distributions on $[a,b]$ with a Lebesgue density $f$ such that
+$c\le f\le C$ on $[a,b]$.
+
+\section{Identification and the clock}\label{sec:id}
+
+\begin{theorem}[Identification]\label{thm:id}
+Let $U$ take values in $[0,\infty)$ and let $\tau>0$.
+\begin{enumerate}
+\item[(a)] The law of one censored observation $O$ determines the law of $V=\tau^2+\sigma^2U$.
+\item[(b)] If $\sigma$ and $\tau$ are known, it determines $F$, hence $M$.
+\item[(c)] Let $\sigma$ be known and $\tau$ unknown, and let $v_{lo}$ be the lower end of the support of the law
+of $V$ (identified by (a)). If $a$ is known to be the lower end of the support of $F$, then
+$\tau^2=v_{lo}-\sigma^2a$, and $F$ and $M$ are identified. If it is only known that $F$ is supported in $[a,b]$,
+the identified set for $\tau^2$ is $[v_{hi}-\sigma^2b,\,v_{lo}-\sigma^2a]\cap(0,\infty)$, intersected with any prior range,
+where $v_{hi}$ is the upper end of the support of $V$, and every point of this set is attained.
+\item[(d)] If $\sigma$ is unknown, the law of $O$ depends on $(\sigma,F)$ only through the law of $\sigma^2U$:
+the pairs $(\sigma,U)$ and $(k\sigma,U/k^2)$ give the same law for every $k>0$. If $\tau$ is known and the support
+of $F$ has known ends $a<b$, then $\sigma^2=(v_{hi}-v_{lo})/(b-a)$; if both $\sigma$ and $\tau$ are unknown and
+the support has known ends, both are identified.
+\end{enumerate}
+\end{theorem}
+
+Part (a) uses that the density \eqref{eq:g} extends to an entire function, so the density on the band determines
+the density on the whole line; the characteristic function of $Y$ is the Laplace transform of $V$ at $\xi^2/2$.
+The proof is in Appendix~\ref{app:id}. Part (d) says that the time scale of a single cross-section is fixed by
+the volatility. The next result shows that repeated cross-sections do not help when the volatility may change
+with the calendar.
+
+\begin{proposition}[Repeated cross-sections do not fix the clock]\label{prop:alias}
+Let $f$ be a twice continuously differentiable probability density on $\R$ with $f,f',f''$ integrable, and let
+$\beta\in\R$, $v>0$ be such that
+\[
+q=f+\beta f'-\tfrac v2 f''\ \ge 0 .
+\]
+For a measurable path $h:[0,\infty)\to[h_0,h_1]$ with $0<h_0<h_1$, let $X$ start from $X_0\sim f$, move as a
+diffusion with drift $\beta h(t)$ and variance rate $v h(t)$, and restart at the calendar intensity $h(t)$ at a
+point drawn from $q$, independently of the past. Then $X_t\sim f$ for every $t\ge0$ and every such path $h$.
+Hence independent cross-sections at any dates have the same joint law for all paths, while the cumulative reset
+intensity $\int_0^T h$ takes every value in $[Th_0,Th_1]$; for any estimator of $\int_0^T h$ the worst-case mean
+absolute error is at least $T(h_1-h_0)/2$, whatever the number of observations. Examples:
+\begin{enumerate}
+\item[(i)] $f(x)=\alpha\,\mathrm{sech}(\alpha x)/\pi$ with $\alpha|\beta|+\alpha^2v/2<1$; then $q\ge(1-\alpha|\beta|-\alpha^2v/2)f>0$,
+and $f$ has exponential tails, so wealth $e^X$ has Pareto tails with exponent $\alpha$ at both ends.
+\item[(ii)] The conclusion also holds for resets to the point zero ($q$ the point mass at zero, $\beta=0$),
+which is not covered by the smoothness assumption: the Laplace density $f(x)=\frac{\kappa}{2}e^{-\kappa|x|}$ with
+$\kappa=\sqrt{2/v}$ is invariant for every path $h$.
+\end{enumerate}
+\end{proposition}
+
+The proof (Appendix~\ref{app:id}) writes $X$ as a time change of the process with $h\equiv1$, whose invariance
+follows from a one-line Fourier computation. In example (ii) the model is the stationary version of the
+model of Section~\ref{sec:model} with volatility $\sigma^2=vh$: doubling the reset rate and the variance rate
+together leaves every cross-section unchanged. In Theorem~\ref{thm:id} and in the rate results the volatility
+$\sigma$ is known; Proposition~\ref{prop:alias} shows that this assumption is what fixes the clock.
+
+\section{Known noise variance}\label{sec:known}
+
+\begin{theorem}\label{thm:known}
+Let $\sigma,\tau,B,a,b$ be known, with $0<a<b$, and let $\Fc$ be any class of age distributions with
+$\Fc(c,C)\subseteq\Fc\subseteq\Pc[a,b]$ for some $0<c<1/(b-a)<C$. Let
+\[
+R_n=\inf_{\hat M}\ \sup_{F\in\Fc}\ \E_F\bigl|\hat M(O_1,\dots,O_n)-M(F)\bigr| .
+\]
+There are constants $0<c_1<c_2$, depending on $(\sigma,\tau,B,a,b,c,C)$, such that for all large $n$
+\[
+\exp\Bigl(-c_2\frac{\log n}{\log\log n}\Bigr)\ \le\ R_n\ \le\ \exp\Bigl(-c_1\frac{\log n}{\log\log n}\Bigr).
+\]
+The upper bound holds uniformly over $\Pc[a,b]$ and is attained by the estimator \eqref{eq:Mhat} below.
+\end{theorem}
+
+\paragraph{The estimator.} Let $P_m$ be the Legendre polynomial of degree $m$, and for $0\le r\le N$ let
+\begin{equation}\label{eq:D}
+D_{N,r}(x)=\sum_{m=r}^N\frac{2m+1}2\,[x^r]P_m\cdot P_m(x),
+\end{equation}
+where $[x^r]P_m$ is the coefficient of $x^r$ in $P_m$. Then $\int_{-1}^1x^iD_{N,r}(x)\,dx=1$ if $i=r$ and $0$ for
+the other $i\le N$ (Lemma~\ref{lem:extract}). For $j\le K$ define
+\begin{equation}\label{eq:Jhat}
+\hat J_j=(-1)^j\,j!\,\sqrt\pi\,B^{-2j-1}\ \frac1n\sum_{i=1}^n\mathbf 1\{O_i\ne\cens\}\,D_{2K,2j}(O_i/B).
+\end{equation}
+Since $g(y)=\pi^{-1/2}\sum_j(-1)^jJ_jy^{2j}/j!$ (Lemma~\ref{lem:taylor}), $\hat J_j$ estimates the precision
+moment $J_j$; its bias comes only from the Taylor remainder of $g$ beyond degree $2K$ and is of order
+$A^{K}/K!$ with $A=t_{hi}B^2$, up to factors exponential in $K$. Let $p_k(t)=\sum_{j\le k}\beta_jt^j$ be the
+Chebyshev truncation of degree $k$ of $\frac12t^{-3/2}$ on $[t_{lo},t_{hi}]$. Since
+$\E V=\int\frac12t^{-3/2}\cdot t^{1/2}\,\Phi(dt)\approx\sum_j\beta_jJ_j$, the estimator is
+\begin{equation}\label{eq:Mhat}
+\hat M=\Pi_{[a,b]}\Bigl(\frac{\sum_{j=0}^k\beta_j\hat J_j-\tau^2}{\sigma^2}\Bigr),\qquad K=2k,\quad
+k=\Bigl\lfloor\frac{\log n}{4\log\log n}\Bigr\rfloor,
+\end{equation}
+where $\Pi_{[a,b]}$ clips to $[a,b]$. The estimator is linear in the empirical distribution of $O$ before
+clipping.
+
+\paragraph{Why the rate.} Three facts drive the result. The function $t\mapsto\frac12 t^{-3/2}$ is analytic on
+$[t_{lo},t_{hi}]$ with a singularity at $0$, so polynomials of degree $k$ approximate it with error
+$\rho^{-k}$ for some $\rho>1$. The $j$-th precision moment is the $2j$-th Taylor coefficient of $g$ multiplied
+by $j!$, so its estimation error grows like $j!$ times a geometric factor, divided by $\sqrt n$. Balancing
+$\rho^{-k}$ against $k!/\sqrt n$ gives $k\log k\approx\frac12\log n$, that is $k\approx\log n/(2\log\log n)$, and
+error $\exp(-c\log n/\log\log n)$. Conversely, two precision laws with the same first $L$ moments
+$J_0,\dots,J_{L-1}$ give band densities that differ by at most a multiple of $A^L/L!$
+(Lemma~\ref{lem:chi2}), so $n$ observations cannot separate them when $L\approx\log n/(2\log\log n)$; and among
+such pairs, the difference in $\E V$ can be as large as twice the best uniform approximation error of $1/(2t)$
+by functions $c_0+\sqrt t\,p(t)$, which is at least geometric in $L$ (Lemmas~\ref{lem:dual}
+and~\ref{lem:approx}).
+
+\begin{remark}[Without the band]\label{rem:uncensored}
+If $Y$ is observed on the whole line, $\E Y^2=\E V$ and $\E Y^4=3\E V^2$ is bounded, so
+$(\frac1n\sum Y_i^2-\tau^2)/\sigma^2$ has mean absolute error at most $\sqrt{3}\,(\tau^2+\sigma^2b)/(\sigma^2\sqrt n)$.
+The order $n^{-1/2}$ cannot be improved: two age densities $f$ and $f(1+\delta w)$ in $\Fc(c,C)$, with $w$ bounded,
+$\int wf=0$ and $\int uw(u)f(u)\,du\ne0$, have mean ages that differ by a multiple of $\delta$ and observation laws
+with $\chi^2$ divergence at most a multiple of $\delta^2$, and the two-point argument of Appendix~\ref{app:known}
+with $\delta$ a small multiple of $n^{-1/2}$ gives a lower bound of order $n^{-1/2}$.
+The slow rate of Theorem~\ref{thm:known} is caused by the band: the tails of $Y$, which carry the second
+moment, are not seen. Theorem~\ref{thm:id} still identifies $M$ under censoring; identification and estimation
+part ways.
+\end{remark}
+
+\section{Unknown noise variance}\label{sec:unknown}
+
+Now $\tau^2$ is unknown and lies in a known interval $[\tau_-^2,\tau_+^2]$ with $0<\tau_-^2<\tau_+^2$; $\sigma$,
+$B$, $a$ and $b$ remain known. By Theorem~\ref{thm:id}(c), $\tau^2$ is identified when $a$ is the lower end of
+the support of the age distribution; a density bounded below on $[a,b]$ ensures this with a margin.
+
+\begin{theorem}\label{thm:unknown}
+Let $0<c<1/(b-a)<C$, and let the parameter be $(\tau^2,F)$ with $\tau^2\in[\tau_-^2,\tau_+^2]$ and
+$F\in\Fc(c,C)$. There are constants $0<c_3<c_4$ such that for all large $n$
+\[
+c_3\Bigl(\frac{\log\log n}{\log n}\Bigr)^2\ \le\ \inf_{\hat\tau^2}\sup_{\tau^2,F}\E|\hat\tau^2-\tau^2|
+\ \le\ c_4\Bigl(\frac{\log\log n}{\log n}\Bigr)^2,
+\]
+and the same two bounds, with other constants, hold for the mean age $M$.
+\end{theorem}
+
+\paragraph{The estimator.} The noise variance equals $1/(2t_{hi})-\sigma^2a$, so it is enough to locate the upper
+end $t_{hi}$ of the support of the precision. Let $T_{lo}=1/(2(\tau_+^2+\sigma^2b))$ and
+$T_{hi}=1/(2(\tau_-^2+\sigma^2a))$ bound all possible precisions, and $\theta_{min}=1/(2(\tau_+^2+\sigma^2a))$ the
+smallest possible $t_{hi}$. Let $K_L(x,y)=\sum_{m=0}^L\frac{2m+1}2P_m(x)P_m(y)$ be the Christoffel--Darboux kernel
+of the Legendre polynomials and, for $\theta\in[\theta_{min},T_{hi}]$,
+\[
+P_\theta(t)=\frac{K_L(1,\lambda_\theta(t))^2}{K_L(1,1)^2},\qquad \lambda_\theta(t)=\frac{2t-T_{lo}-\theta}{\theta-T_{lo}},
+\]
+a polynomial of degree $2L$ in $t$ (the map $\lambda_\theta$ takes $[T_{lo},\theta]$ to $[-1,1]$). It has three properties
+(Lemma~\ref{lem:christoffel}): $P_\theta\ge0$; $\int_{T_{lo}}^\theta P_\theta(t)\,dt=(\theta-T_{lo})/(L+1)^2$; and
+$P_\theta(t)\ge1$ for $t\ge\theta$. The statistic $S_\theta=\int P_\theta(t)\,t^{1/2}\Phi(dt)$ is a linear
+combination of $J_0,\dots,J_{2L}$, estimated by $\hat S_\theta$ from \eqref{eq:Jhat}. If $\theta\ge t_{hi}$, all
+precision mass lies where $P_\theta$ has a small integral and $S_\theta$ is of order $L^{-2}$; if $\theta\le
+t_{hi}-\Delta$, the mass of $[\theta,t_{hi}]$, which is at least of order $\Delta$, sits where $P_\theta\ge1$.
+The estimator is the smallest point $\hat\theta$ of a grid of mesh $L^{-2}$ on $[\theta_{min},T_{hi}]$ with
+$\hat S_\theta\le 2s_L$ (a threshold of order $L^{-2}$ given in the proof), with
+\[
+\hat\tau^2=\Pi_{[\tau_-^2,\tau_+^2]}\Bigl(\frac1{2\hat\theta}-\sigma^2a\Bigr),\qquad
+\hat M=\Pi_{[a,b]}\Bigl(\frac{\widehat{\E V}-\hat\tau^2}{\sigma^2}\Bigr),\qquad L=\Bigl\lfloor\varepsilon\frac{\log
+n}{\log\log n}\Bigr\rfloor,
+\]
+for a small fixed $\varepsilon>0$, where $\widehat{\E V}$ is the estimator of Section~\ref{sec:known} built on the
+range $[T_{lo},T_{hi}]$; it does not need $\tau^2$, and its error is of the smaller order
+$\exp(-c\log n/\log\log n)$.
+
+\paragraph{The lower bound.} Two worlds with noise variances $\tau^2$ and $\tau^2-\varepsilon_L$,
+$\varepsilon_L=c_0/L^2$, and age distributions in $\Fc(c,C)$ have precision supports shifted by order
+$\varepsilon_L$. The second precision law is built from the first by removing a strip of width of order
+$\varepsilon_L$ at the bottom, adding one at the top and correcting the interior so that the moments
+$J_0,\dots,J_{L-1}$ agree. The correction is the reproducing-kernel projection of the strips onto the span of
+$1,t^{1/2},\dots,t^{L-1/2}$; its size is the strip mass times the diagonal of the kernel, which is of order $L^2$,
+so it stays below the density bound when $c_0$ is small. The two observation laws are then as close as in
+Theorem~\ref{thm:known}, while $\tau^2$ differs by $\varepsilon_L$ and $\E V$ differs by an amount exponentially
+smaller, so $M$ differs by about $\varepsilon_L/\sigma^2$.
+
+\paragraph{Comparison.} When $\tau^2$ is known, mean age is learned at the rate
+$\exp(-c\log n/\log\log n)$; when it is unknown, at $(\log\log n/\log n)^2$, a much slower rate. The noise
+variance (or the dispersion of starting wealth) is the bottleneck: $\E V$ is learned fast in both cases, but
+separating $\E V$ into its parts $\tau^2$ and $\sigma^2M$ requires locating the edge of the precision support,
+and moments resolve an edge only to the scale $L^{-2}$.
+
+\section{A numerical example}\label{sec:example}
+
+How large are the bounds at sample sizes of household surveys? Table~\ref{tab:example} gives Le Cam lower bounds
+for an example: ages between $a=1$ and $b=30$ years, volatility $\sigma=0.25$ per square root of a year, noise
+standard deviation $\tau=0.5$, and the class of all age distributions on $[1,30]$. For $L=1,\dots,10$ a linear
+program on a grid of 301 precisions finds two age distributions that agree on $J_0,\dots,J_{L-1}$ and differ as
+much as possible in mean age $\Delta M_L$. For each pair let $H_L^2=\int(\sqrt{dP_1}-\sqrt{dP_2})^2$ be the squared
+Hellinger distance between the laws $P_1,P_2$ of one censored observation. Since the total variation distance
+between $P_1^n$ and $P_2^n$ is at most $\sqrt{1-(1-H_L^2/2)^{2n}}$, Le Cam's two-point argument gives the lower bound
+$\max_L\frac{\Delta M_L}2\bigl(1-\sqrt{1-(1-H_L^2/2)^{2n}}\bigr)$ on the worst-case mean absolute error. The weights
+of the pairs are made exact rational numbers, so each pair is an admissible pair of age distributions whatever
+the accuracy of the linear program, and $H_L^2$ is bounded above by a sum over 2000 to 3000 cells of a Taylor
+bound with remainder, evaluated in 50-digit arithmetic; the table uses these upper bounds and rounds down. The
+programs are \texttt{two\_point\_example.py} (point values) and \texttt{hellinger\_bound.py} (certified bounds).
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+ & \multicolumn{4}{c}{sample size $n$}\\
+\cmidrule(l){2-5}
+band & $10^3$ & $10^4$ & $10^5$ & $10^6$\\
+\midrule
+$|Y|\le1$ & 1.33 & 0.67 & 0.54 & 0.27\\
+$|Y|\le2$ & 0.36 & 0.16 & 0.08 & 0.04\\
+\bottomrule
+\end{tabular}
+\caption{Lower bounds, in years, on the worst-case mean absolute error of any estimator of the mean age, in the
+example $a=1$, $b=30$, $\sigma=0.25$, $\tau=0.5$ (all age distributions on $[1,30]$). The bounds come from pairs of
+age distributions that share the first two to six precision moments; values rounded down.}\label{tab:example}
+\end{table}
+
+Two features stand out. First, the band matters a great deal: halving the band from $\pm2$ to $\pm1$ in log
+wealth (a factor $e^2\approx7.4$ above and below the reset level, against $e\approx2.7$) raises the bound
+roughly sevenfold at $n=10^6$. Second, the bound falls slowly with $n$: from $10^4$ to $10^6$ observations it
+falls by a factor of two to four, against a factor of ten for a root-$n$ rate. Without the band the
+same pairs give far larger squared Hellinger distances (for $L=4$, $3.6\times10^{-4}$ against $4.0\times10^{-9}$
+for the band $\pm1$), in line with Remark~\ref{rem:uncensored}. The figures are lower bounds for one example; they are
+not estimates for any population and do not include the effect of an unknown noise variance, which can only raise them.
+
+\section{Limits}\label{sec:limits}
+
+The results hold in a stylized model, and each assumption matters.
+\begin{itemize}
+\item \emph{Known reset level and no drift.} Log wealth is measured from a common reset level and has no drift
+between resets. With a drift $\mu$, $Y\mid U$ is normal with mean $\mu U$, a location--scale mixture, and our
+proofs do not cover it. Heterogeneity of starting wealth enters only through the Gaussian term $\tau Z'$.
+\item \emph{Bounded ages.} The age lies in a known interval $[a,b]$ with $a>0$. In the stationary Poisson model
+the age is exponential, the precision has an accumulation point at zero, and the approximation argument behind
+both rates fails; we do not know the rate in that case.
+\item \emph{Known volatility.} Proposition~\ref{prop:alias} shows that the clock is not identified without it,
+even from many cross-sections. Volatility that differs across households would add another mixing dimension.
+\item \emph{Symmetric band.} The band is $[-B,B]$ for convenience of notation; identification holds for any
+interval of positive length, but we have not written the rate proofs for asymmetric bands.
+\item \emph{Mean age only.} We give rates for the mean age and the noise variance, not for the age density or for
+the reset-intensity path of Lemma~\ref{lem:hazard}, which are harder functionals. Lemma~\ref{lem:hazard}
+also needs the share $\theta$ of households ever reset, which the observations of reset households do not contain.
+\item \emph{Constants.} The theorems give rates with unspecified constants; the example of
+Section~\ref{sec:example} gives lower bounds for one set of parameters only. We give no confidence intervals.
+\item \emph{No data.} The paper contains no empirical application. Survey data on wealth do not record the
+time since a reset, the reset level or the measurement error, which the model takes as known or bounded.
+\end{itemize}
+
+\section{How this work was carried out}\label{sec:ai}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems,
+Astra~6.3 (OpenAI) and Claude Fable~5.2 (Anthropic), under the author's direction and step-by-step guidance.
+The author chose the problem, directed the work at each stage, decided which results to pursue and set the
+standards of verification. Under that direction the AI systems were used to derive and check the proofs, to
+write the programs, to run the computations and to draft the text. The author has read the statements of the
+results and followed the overall structure of the proofs, but has not checked every argument line by line. The
+line-by-line verification was delegated to a second AI system, Claude Fable 5.2, which checked the arguments
+separately and corrected them where needed. The author is responsible for the content and for any errors. The
+results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} \emph{Proved in the text:} Lemmas~\ref{lem:hazard}--\ref{lem:kernel},
+Theorems~\ref{thm:id}--\ref{thm:unknown} and Proposition~\ref{prop:alias}. \emph{Checked by exact or
+high-precision computation:} the identities of Lemmas~\ref{lem:taylor}, \ref{lem:extract}
+and~\ref{lem:christoffel}, the bounds of Lemmas~\ref{lem:extract}, \ref{lem:approx} and~\ref{lem:christoffel} on
+finite ranges, the invariance in Proposition~\ref{prop:alias}, Lemma~\ref{lem:hazard} by simulation, and the
+construction in the proof of the lower bound of Theorem~\ref{thm:unknown} for several $L$ (Appendix~\ref{app:programs}).
+\emph{Computed:} the figures of Table~\ref{tab:example}, with certified upper bounds on the Hellinger distances.
+
+\textbf{Limits:} They are listed in Section~\ref{sec:limits}. In short: the model has no drift, a known reset
+level, bounded ages and known volatility; the rates concern the mean age and the noise variance only; the
+constants are not specified; and there is no empirical application.
+
+\textbf{Programs and saved outputs:} Five Python programs and their outputs accompany the paper;
+Appendix~\ref{app:programs} describes them, and the file \texttt{code/README.md} of the package gives the command
+and the run time of each.
+
+\appendix
+
+\section{Proofs for Section~\ref{sec:model} and Section~\ref{sec:id}}\label{app:id}\label{app:model}
+
+\begin{proof}[Proof of Lemma~\ref{lem:hazard}]
+For $a\le u\le b$, the probability of no reset in $[T-u,T-a]$ is
+$S(u)=\exp(-\int_{T-u}^{T-a}r)$, and the age exceeds $u$, or no reset occurred, exactly in that event. So
+$1-\theta F(u)=S(u)$ and, differentiating, $\theta f(u)=r(T-u)S(u)$. Dividing gives the formula; the converse
+formula is the same identity. Households with a reset have observations whose law depends only on $F$, which is
+the same for all $(\theta,r)$ pairs that satisfy $\theta f(u)=r(T-u)S(u)$; for two values of $\theta$ the
+formula gives two different intensity paths.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:id}]
+(a) Let $\Phi$ be the law of $t=1/(2V)\in(0,t_{max}]$, $t_{max}=1/(2\tau^2)$. For complex $z$,
+$|\sqrt{t/\pi}\,e^{-tz^2}|\le\sqrt{t_{max}/\pi}\,e^{t_{max}|z|^2}$, so the integral \eqref{eq:g} defines an entire
+function $G(z)$ (by dominated convergence and Morera's theorem), equal to the density of $Y$ on the real line.
+The law of $O$ gives $G$ on $(-B,B)$, hence on $\R$ by the identity theorem, hence the law of $Y$. Its
+characteristic function is $\E e^{i\xi Y}=\E e^{-\xi^2V/2}$, the Laplace transform of $V$ at $\xi^2/2$, which
+determines the law of $V\ge0$.
+
+(b) $U=(V-\tau^2)/\sigma^2$.
+
+(c) $V-\tau^2=\sigma^2U$ must lie in $[\sigma^2a,\sigma^2b]$, which holds exactly when
+$v_{hi}-\sigma^2b\le\tau^2\le v_{lo}-\sigma^2a$; every such $\tau^2$, with $U=(V-\tau^2)/\sigma^2$, gives the
+observed law. If the lower end of the support of $U$ is $a$, then $v_{lo}=\tau^2+\sigma^2a$.
+
+(d) The law of $V$ depends on $(\sigma,U)$ only through $\sigma^2U$. If the support of $U$ has ends $a<b$, then
+$v_{hi}-v_{lo}=\sigma^2(b-a)$, and then $\tau^2=v_{lo}-\sigma^2a$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:alias}]
+Let $Y$ be the process with $h\equiv1$: drift $\beta$, variance rate $v$, restarts at rate one to a point drawn
+from $q$, and $Y_0\sim f$. At time $s$, either no restart has occurred (probability $e^{-s}$) and
+$Y_s=Y_0+\beta s+\sqrt{vs}\,Z$, or the last restart occurred $r\in(0,s)$ time units ago (density $e^{-r}$) and
+$Y_s=Q+\beta r+\sqrt{vr}\,Z$ with $Q\sim q$. Write $\hat f(\xi)=\int e^{i\xi x}f(x)\,dx$ and
+$\psi(\xi)=i\beta\xi-v\xi^2/2$, so that $\E e^{i\xi(\beta s+\sqrt{vs}Z)}=e^{s\psi(\xi)}$. Integration by parts (using
+that $f,f',f''$ are integrable) gives $\hat q=\hat f\,(1-\psi)$. The characteristic function of $Y_s$ is
+\[
+\hat f e^{-s(1-\psi)}+\hat f(1-\psi)\int_0^se^{-r(1-\psi)}dr=\hat f e^{-s(1-\psi)}+\hat f\bigl(1-e^{-s(1-\psi)}\bigr)=\hat f .
+\]
+(For $1-\psi=0$, which happens only at $\xi=0$, both sides equal one.) So $Y_s\sim f$ for all $s$. For a general
+path $h$, the restart times of $X$ form a Poisson process with intensity $h$, and over a calendar interval the
+diffusion increment is normal with mean $\beta\int h$ and variance $v\int h$; so $X_t$ has the law of
+$Y_{H(t)}$ with $H(t)=\int_0^th$, namely $f$. Independent cross-sections at any dates therefore have the same
+joint law for every path. Constant paths give every value of $\int_0^Th$ in $[Th_0,Th_1]$; for the two extreme
+paths the observation laws coincide, so for any estimator $\hat H$ the sum of the two mean absolute errors is
+at least $T(h_1-h_0)$, and one of them is at least half of it.
+
+(i) With $f=\alpha\,\mathrm{sech}(\alpha x)/\pi$ and $u=\tanh(\alpha x)$, $f'/f=-\alpha u$ and
+$f''/f=\alpha^2(2u^2-1)$, so $q/f=1+\alpha^2v/2-\alpha\beta u-\alpha^2vu^2$, a concave function of $u\in(-1,1)$ whose
+minimum over $[-1,1]$ is $1-\alpha|\beta|-\alpha^2v/2$. Also $\int q=1$ because $f'$ and $f''$ integrate to zero.
+
+(ii) On each half-line $\frac v2f''=f$, so the generator term $h(\frac v2f''-f)$ vanishes away from zero; at zero
+the jump of the flux, $\frac{vh}2(f'(0-)-f'(0+))=\frac{vh}2\kappa^2=h$, equals the inflow of restarts $h\int f=h$.
+Equivalently, in Fourier terms $\hat f(\xi)=\kappa^2/(\kappa^2+\xi^2)=1/(1-\psi(\xi))$, which is the case
+$\hat q\equiv1$ of the computation above.
+\end{proof}
+
+\section{Lemmas for the rates}\label{app:lemmas}
+
+Throughout, $A=t_{hi}B^2$ (in Section~\ref{sec:unknown}, $A=T_{hi}B^2$), and $\|\cdot\|$ is the supremum norm on
+the interval named.
+
+\begin{lemma}[Taylor coefficients are precision moments]\label{lem:taylor}
+For every real $y$,
+\[
+g(y)=\pi^{-1/2}\sum_{j\ge0}(-1)^j\frac{J_jy^{2j}}{j!} .
+\]
+For $|y|\le B$ and $K\ge0$,
+\[
+\Bigl|g(y)-\pi^{-1/2}\sum_{j<K}(-1)^j\frac{J_jy^{2j}}{j!}\Bigr|\le\pi^{-1/2}\sqrt{t_{hi}}\,e^A\frac{A^K}{K!}.
+\]
+If two precision laws on $[0,t_{hi}]$ have equal $J_0,\dots,J_{L-1}$, the difference of their band densities is at
+most $2\pi^{-1/2}\sqrt{t_{hi}}\,e^AA^L/L!$ on $[-B,B]$.
+\end{lemma}
+
+\begin{proof}
+Expand $e^{-ty^2}$; the series $\sum_j\sqrt t\,(ty^2)^j/j!=\sqrt te^{ty^2}$ is integrable against $\Phi$, so the
+sum and the integral can be exchanged. For $|y|\le B$, $J_j|y|^{2j}\le\sqrt{t_{hi}}A^j$, and
+$\sum_{j\ge K}A^j/j!\le e^AA^K/K!$. For the last claim, the terms $j<L$ cancel and each remaining moment differs by
+at most $2t_{hi}^{j+1/2}$.
+\end{proof}
+
+\begin{lemma}[Extracting coefficients]\label{lem:extract}
+For $0\le i,r\le N$, $\int_{-1}^1x^iD_{N,r}(x)\,dx=\mathbf 1\{i=r\}$, and $\|D_{N,r}\|_{[-1,1]}\le(N+1)4^{N+1}$.
+\end{lemma}
+
+\begin{proof}
+A polynomial $G$ of degree at most $N$ equals $\sum_{m\le N}\frac{2m+1}2\langle G,P_m\rangle P_m$, so
+$[x^r]G=\sum_m\frac{2m+1}2\langle G,P_m\rangle[x^r]P_m=\langle G,D_{N,r}\rangle$; take $G=x^i$. From
+$P_m(x)=2^{-m}\sum_k(-1)^k\binom mk\binom{2m-2k}mx^{m-2k}$, $|[x^r]P_m|\le2^{-m}2^m4^m=4^m$; with $|P_m|\le1$ on
+$[-1,1]$, $\|D_{N,r}\|\le\sum_{m\le N}\frac{2m+1}24^m\le(N+1)4^{N+1}$.
+\end{proof}
+
+\begin{lemma}[Polynomial approximation]\label{lem:approx}
+Let $0<t_1<t_2$, $\rho(t_1,t_2)=(\sqrt{t_2}+\sqrt{t_1})/(\sqrt{t_2}-\sqrt{t_1})$.
+\begin{enumerate}
+\item[(a)] For every $1<\rho<\rho(t_1,t_2)$ there is $C_\rho$ such that the Chebyshev truncation $p_k$ of degree $k$
+of $h(t)=\frac12t^{-3/2}$ satisfies $\|h-p_k\|_{[t_1,t_2]}\le C_\rho\rho^{-k}$, and the sum of the absolute values
+of the coefficients of $p_k$ in powers of $t$ is at most $C_\rho C_*^{k+1}$, where $C_*$ depends on $t_1,t_2$
+only.
+\item[(b)] For every polynomial $P$ of degree at most $N$ in $s$, on $[s_1,s_2]$ with $0<s_1<s_2$,
+$\|1/(2s^2)-P(s)\|_{[s_1,s_2]}\ge\rho(s_1,s_2)^{-(N+2)}/(2s_2^2)$. In particular, with $s_i=\sqrt{t_i}$, the
+distance of $1/(2t)$ from $\Wc_L=\mathrm{span}\{1,t^{1/2},t^{3/2},\dots,t^{L-1/2}\}$ in the supremum norm on
+$[t_1,t_2]$ is at least $\rho(\sqrt{t_1},\sqrt{t_2})^{-(2L+1)}/(2t_2)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Map $[t_1,t_2]$ to $[-1,1]$ by $x=(2t-t_1-t_2)/(t_2-t_1)$. The singularity $t=0$ maps to
+$x_0=-(t_1+t_2)/(t_2-t_1)$, which lies on the Bernstein ellipse with parameter $|x_0|+\sqrt{x_0^2-1}=\rho(t_1,t_2)$.
+So $h$ is analytic and bounded, by some $M_\rho$, inside the ellipse with parameter $\rho$, and the Chebyshev
+coefficients satisfy $|a_m|\le2M_\rho\rho^{-m}$ and the truncation error is at most $2M_\rho\rho^{-k}/(\rho-1)$
+\citep[Theorems 8.1 and 8.2]{trefethen19}. The coefficients of $T_m$ alternate in sign by powers of $x^2$, so
+the sum of their absolute values is $|T_m(i)|=((1+\sqrt2)^m+(\sqrt2-1)^m)/2\le(1+\sqrt2)^m$. Substituting
+$x=\alpha t+\gamma$ multiplies this by at most $\max(1,|\alpha|+|\gamma|)^m$. Summing over $m\le k$ gives the
+bound with $C_*=(1+\sqrt2)\max(1,|\alpha|+|\gamma|)$ and $C_\rho=2M_\rho$ (after enlarging $C_\rho$).
+
+(b) Let $\epsilon=\|1/(2s^2)-P\|$ and $Q(s)=1-2s^2P(s)$, of degree at most $N+2$, so $|Q|\le2s_2^2\epsilon$ on
+$[s_1,s_2]$ and $Q(0)=1$. For a polynomial of degree $m$ bounded by one on $[-1,1]$, its absolute value at a real
+point $x$ with $|x|>1$ is at most $|T_m(x)|\le(|x|+\sqrt{x^2-1})^m$ (the extremal property of Chebyshev
+polynomials; \citealp[Chapter 2]{rivlin90}). Mapping $[s_1,s_2]$ to $[-1,1]$, the point $0$ goes to a point with
+$|x|+\sqrt{x^2-1}=\rho(s_1,s_2)$. Hence $1\le2s_2^2\epsilon\,\rho(s_1,s_2)^{N+2}$. Every element of $\Wc_L$ is
+$c_0+s\,p(s^2)$ with $\deg p\le L-1$, a polynomial in $s=\sqrt t$ of degree at most $2L-1$, and
+$1/(2t)=1/(2s^2)$.
+\end{proof}
+
+\begin{lemma}[Duality]\label{lem:dual}
+Let $I$ be a compact interval, $h$ continuous on $I$ and $\Wc$ a finite-dimensional space of continuous functions
+containing the constants. Then
+\[
+\sup\Bigl\{\int h\,d(\Phi_1-\Phi_2):\ \Phi_1,\Phi_2\in\Pc(I),\ \int w\,d\Phi_1=\int w\,d\Phi_2\ \forall w\in\Wc\Bigr\}
+=2\dist(h,\Wc),
+\]
+the distance in the supremum norm on $I$, and the supremum is attained.
+\end{lemma}
+
+\begin{proof}
+For such a pair and any $w\in\Wc$, $\int h\,d(\Phi_1-\Phi_2)=\int(h-w)\,d(\Phi_1-\Phi_2)\le2\|h-w\|$. Conversely,
+by the Hahn--Banach theorem and the Riesz representation theorem there is a signed measure $\nu$ on $I$ with total
+variation one, $\int w\,d\nu=0$ for $w\in\Wc$, and $\int h\,d\nu=\dist(h,\Wc)$. Since $1\in\Wc$, $\nu^+(I)=\nu^-(I)=\frac12$;
+the probability measures $\Phi_1=2\nu^+$, $\Phi_2=2\nu^-$ match on $\Wc$ and give $2\dist(h,\Wc)$. Attainment
+follows from weak compactness of $\Pc(I)$.
+\end{proof}
+
+\begin{lemma}[Closeness of observation laws]\label{lem:chi2}
+Let $\Phi_1,\Phi_2$ be precision laws on $[T_1,T_2]$, $0<T_1<T_2$, whose difference annihilates $\Wc_L$, and let
+$P_1,P_2$ be the corresponding laws of one censored observation. With $A=T_2B^2$,
+\[
+\chi^2(P_1\|P_2)\le\kappa\Bigl(\frac{A^L}{L!}\Bigr)^2,\qquad
+\kappa=\frac{4T_2e^{2A}}\pi\Bigl(\frac{2B\sqrt\pi\,e^A}{\sqrt{T_1}}+\frac{4B^2}{\erfc(\sqrt A)}\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:taylor}, $|g_1-g_2|\le\delta:=2\pi^{-1/2}\sqrt{T_2}e^AA^L/L!$ on $[-B,B]$. Also
+$g_2(y)\ge\pi^{-1/2}\sqrt{T_1}e^{-A}$, and the censoring probabilities satisfy $c_2\ge\erfc(B\sqrt{T_2})=\erfc(\sqrt A)$
+and $|c_1-c_2|=|\int_{-B}^B(g_1-g_2)|\le2B\delta$. So
+$\chi^2=\int_{-B}^B(g_1-g_2)^2/g_2+(c_1-c_2)^2/c_2\le\delta^2(2B\sqrt\pi e^A/\sqrt{T_1}+4B^2/\erfc(\sqrt A))$.
+\end{proof}
+
+\begin{lemma}[Christoffel test polynomial]\label{lem:christoffel}
+With $K_L$ and $P_\theta$ as in Section~\ref{sec:unknown}: $K_L(1,1)=(L+1)^2/2$; $\int_{-1}^1K_L(1,x)^2dx=K_L(1,1)$;
+hence $\int_{T_{lo}}^\theta P_\theta=(\theta-T_{lo})/(L+1)^2$; and $P_\theta(t)\ge1$ for $t\ge\theta$. Moreover, for
+$\theta\ge\theta_{min}>T_{lo}$ the sum of the absolute values of the coefficients of $P_\theta$ in powers of $t$
+is at most $\Gamma^{L+1}$ for a constant $\Gamma$ depending on $T_{lo},T_{hi},\theta_{min}$ only.
+\end{lemma}
+
+\begin{proof}
+$P_m(1)=1$ gives $K_L(1,1)=\sum_{m\le L}\frac{2m+1}2=(L+1)^2/2$; orthogonality, $\int P_mP_{m'}=\frac2{2m+1}\mathbf 1\{m=m'\}$,
+gives the integral. The change of variables $x=\lambda_\theta(t)$ has $dt=\frac{\theta-T_{lo}}2dx$. Each $P_m$ has all
+its zeros in $(-1,1)$ and a positive leading coefficient, so it is increasing on $[1,\infty)$ and $P_m(x)\ge1$ there;
+hence $K_L(1,x)\ge K_L(1,1)$ for $x\ge1$, which is the case $t\ge\theta$. For the coefficients, the sum of absolute
+coefficients of $K_L(1,\cdot)$ is at most $\sum_{m\le L}\frac{2m+1}2(m+1)4^m\le(L+1)^34^L$; squaring, dividing by
+$K_L(1,1)^2\ge1$ and substituting $x=\lambda_\theta(t)$ with $|2/(\theta-T_{lo})|+|(T_{lo}+\theta)/(\theta-T_{lo})|\le
+(2+2T_{hi})/(\theta_{min}-T_{lo})$ gives the bound.
+\end{proof}
+
+\begin{lemma}[Kernel bound]\label{lem:kernel}
+Let $J=[\alpha,\beta]\subset(0,\infty)$, $J_s=[\sqrt\alpha,\sqrt\beta]$ of length $\ell_s$, and $K_\Wc$ the reproducing
+kernel of $\Wc_L$ in $L^2(J,dt)$. If $y,y'>0$ satisfy $\mathrm{dist}(\sqrt y,J_s),\mathrm{dist}(\sqrt{y'},J_s)\le
+\ell_s/(2(2L-1)^2)$, then $|K_\Wc(y,y')|\le e^6(2L)^2/(2\sqrt\alpha\,\ell_s)$.
+\end{lemma}
+
+\begin{proof}
+$|K_\Wc(y,y')|\le\sqrt{K_\Wc(y,y)K_\Wc(y',y')}$ and $K_\Wc(y,y)=\sup\{w(y)^2:w\in\Wc_L,\|w\|_{L^2(J)}=1\}$. Write
+$w(t)=\tilde w(\sqrt t)$ with $\tilde w$ a polynomial of degree at most $N=2L-1$. Then
+$\|w\|^2_{L^2(J)}=\int_{J_s}\tilde w(s)^22s\,ds\ge2\sqrt\alpha\|\tilde w\|^2_{L^2(J_s)}$. In orthonormal Legendre
+coordinates on $J_s$, $\|\tilde w\|_{J_s}\le\|\tilde w\|_{L^2(J_s)}\bigl(\sum_{m\le N}\frac{2m+1}{\ell_s}\bigr)^{1/2}
+=\|\tilde w\|_{L^2(J_s)}(N+1)/\sqrt{\ell_s}$. At a point at distance $\eta\ell_s/2$ outside $J_s$ with $\eta\le
+N^{-2}\le1$, the extremal property of Chebyshev polynomials gives $|\tilde w|\le\|\tilde w\|_{J_s}T_N(1+\eta)$, and
+$T_N(1+\eta)\le\exp(N\,\mathrm{arccosh}(1+\eta))\le\exp(3N\sqrt\eta)\le e^3$, since
+$\mathrm{arccosh}(1+\eta)=\log(1+\eta+\sqrt{2\eta+\eta^2})\le\eta+\sqrt{3\eta}\le3\sqrt\eta$ for $\eta\le1$. Combining,
+$w(y)^2\le e^6(N+1)^2/(2\sqrt\alpha\,\ell_s)$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:known}}\label{app:known}
+
+\paragraph{Upper bound.} Fix $1<\rho<\rho(t_{lo},t_{hi})$ and let $p_k=\sum_{j\le k}\beta_jt^j$ be as in
+Lemma~\ref{lem:approx}(a) for $[t_{lo},t_{hi}]$. Since $|t^{1/2}|\le\sqrt{t_{hi}}$,
+\[
+\Bigl|\E V-\sum_{j\le k}\beta_jJ_j\Bigr|=\Bigl|\int\bigl(h(t)-p_k(t)\bigr)t^{1/2}\Phi(dt)\Bigr|\le\sqrt{t_{hi}}\,C_\rho\rho^{-k}.
+\]
+Take $K=2k$ in \eqref{eq:Jhat}. By Lemma~\ref{lem:taylor} with $K+1$ in place of $K$, on $[-1,1]$,
+\[
+g(Bx)=\pi^{-1/2}\sum_{i\le K}(-1)^i\frac{J_iB^{2i}x^{2i}}{i!}+R(x),\qquad |R(x)|\le\pi^{-1/2}\sqrt{t_{hi}}\,e^A\frac{A^{K+1}}{(K+1)!}.
+\]
+Since
+$\E[\mathbf 1\{O\ne\cens\}D(O/B)]=B\int_{-1}^1g(Bx)D(x)\,dx$, Lemma~\ref{lem:extract} gives, for $j\le k$,
+\[
+|\E\hat J_j-J_j|\le j!\,B^{-2j}\cdot2(2K+1)4^{2K+1}\sqrt{t_{hi}}\,e^A\frac{A^{K+1}}{(K+1)!},
+\]
+and each summand of \eqref{eq:Jhat} is bounded in absolute value by
+$b_j=j!\sqrt\pi B^{-2j-1}(2K+1)4^{2K+1}$, so $\mathrm{sd}(\hat J_j)\le b_j/\sqrt n$. Let $\beta=\max(1,B^{-2})$.
+Since clipping to $[a,b]$ does not increase the error,
+\[
+\sigma^2\E|\hat M-M|\le\sqrt{t_{hi}}C_\rho\rho^{-k}+C_\rho C_*^{k+1}\Bigl[k!\beta^{k}\,2(4k+1)4^{4k+1}\sqrt{t_{hi}}e^A
+\frac{A^{2k+1}}{(2k+1)!}+\frac{k!\,\beta^{k}\sqrt\pi(4k+1)4^{4k+1}}{B\sqrt n}\Bigr].
+\]
+As $(2k+1)!/k!\ge k^{k+1}$, the middle term is at most $C^k/k^k$ for a constant $C$, which is smaller than
+$\rho^{-k}$ for large $k$. The last term is at most $C^kk^k/\sqrt n=\exp(k\log k+O(k))/\sqrt n$. With
+$k=\lfloor\log n/(4\log\log n)\rfloor$, $k\log k\le\frac14\log n$ and $k=o(\log n)$, so the last term is at most
+$n^{-1/4+o(1)}$, while $\rho^{-k}=\exp(-\frac{\log\rho}4\frac{\log n}{\log\log n}+O(1))$ is much larger. Hence
+$\E|\hat M-M|\le\exp(-c_1\log n/\log\log n)$ for any $c_1<\frac14\log\rho$ and all large $n$, uniformly over
+$\Pc[a,b]$.
+
+\paragraph{Lower bound.} Let $t_m=\sqrt{t_{lo}t_{hi}}$ and $\bar s=\sqrt{t_{hi}/t_{lo}}>1$, so that $t_m\bar s=t_{hi}$.
+By Lemmas~\ref{lem:dual} and~\ref{lem:approx}(b) there are precision laws $\Phi_1,\Phi_2$ on $[t_{lo},t_m]$ whose
+difference annihilates $\Wc_L$ and
+\[
+\int\frac1{2t}\,d(\Phi_1-\Phi_2)=2d_L,\qquad d_L\ge\frac{\rho'^{-(2L+1)}}{2t_m},\quad \rho'=\rho(\sqrt{t_{lo}},\sqrt{t_m}).
+\]
+\emph{Smoothing.} Let $S$ be uniform on $[1,\bar s]$, independent, and $\Phi_i^S$ the law of $St$ under $\Phi_i$.
+Since $\int(st)^{j+1/2}\Phi_i(dt)=s^{j+1/2}\int t^{j+1/2}\Phi_i(dt)$, the difference $\Phi^S_1-\Phi_2^S$ still
+annihilates $\Wc_L$; $\int\frac1{2t}d(\Phi^S_1-\Phi^S_2)=2d_L\E[1/S]$; $\Phi_i^S$ lives on $[t_{lo},t_{hi}]$ and has
+a density bounded by $1/(t_{lo}(\bar s-1))$. \emph{Mixing.} Let $\Gamma$ be the precision law of the uniform age
+distribution on $[a,b]$ and $\Psi_i=(1-\lambda)\Gamma+\lambda\Phi^S_i$. Since $|dt/du|=2\sigma^2t^2\le2\sigma^2t_{hi}^2$,
+the age density of $\Psi_i$ lies in $[(1-\lambda)/(b-a),\,(1-\lambda)/(b-a)+2\lambda\sigma^2t_{hi}^2/(t_{lo}(\bar s-1))]$,
+which is inside $[c,C]$ for a fixed small $\lambda>0$. So both age laws are in $\Fc(c,C)$, their precision laws
+differ by $\lambda(\Phi_1^S-\Phi_2^S)$, which annihilates $\Wc_L$, and their mean ages differ by
+\[
+\Delta M_L=\frac{2\lambda d_L\E[1/S]}{\sigma^2}\ge\frac{\lambda\E[1/S]}{\sigma^2t_m}\rho'^{-(2L+1)}.
+\]
+\emph{Two points} \citep[Chapter 2]{tsybakov09}. By Lemma~\ref{lem:chi2}, $\chi^2(P_1\|P_2)\le\kappa(A^L/L!)^2$ and, for $n$ observations,
+$\chi^2(P_1^n\|P_2^n)=(1+\chi^2)^n-1\le e^{n\kappa(A^L/L!)^2}-1$. Let $L_n$ be the smallest $L$ with
+$n\kappa(A^L/L!)^2\le\frac12$. Then $\chi^2(P_1^n\|P_2^n)\le e^{1/2}-1$ and the total variation distance is at most
+$\frac12\sqrt{e^{1/2}-1}<0.41$. For any estimator, $\E_1|\hat M-M_1|+\E_2|\hat M-M_2|\ge\Delta M\int\min(dP_1^n,dP_2^n)
+=\Delta M(1-\mathrm{TV})$, so the worst case is at least $0.29\,\Delta M_{L_n}$. Finally, $A^L/L!\le(eA/L)^L$ and for
+$L=\lceil2\log n/\log\log n\rceil$, $2L\log(L/(eA))\ge4\frac{\log n}{\log\log n}\bigl(\log\log n-\log\log\log n-\log(eA)\bigr)
+\ge\log(2\kappa n)$ for large $n$. Hence $L_n\le2\log n/\log\log n+1$ and
+$R_n\ge0.29\,\Delta M_{L_n}\ge\exp(-c_2\log n/\log\log n)$ with $c_2>4\log\rho'$.
+\qed
+
+\section{Proof of Theorem~\ref{thm:unknown}}\label{app:unknown}
+
+Let $\Phi$ denote the precision law; it has a density $\phi(t)=f(u(t))/(2\sigma^2t^2)$ on $[t_{lo},t_{hi}]$, where
+$u(t)=(1/(2t)-\tau^2)/\sigma^2$. Write $\mu(dt)=t^{1/2}\Phi(dt)$; its density lies between
+$c_\mu=c\sqrt{T_{lo}}/(2\sigma^2T_{hi}^2)$ and $C_\mu=C\sqrt{T_{hi}}/(2\sigma^2T_{lo}^2)$ on $[t_{lo},t_{hi}]$ and
+vanishes outside. Let $\ell>0$ be the smallest possible length $t_{hi}-t_{lo}$ over $\tau^2\in[\tau_-^2,\tau_+^2]$.
+
+\paragraph{Upper bound for $\tau^2$.} Let $s_L=C_\mu(T_{hi}-T_{lo})/(L+1)^2$. By Lemma~\ref{lem:christoffel}:
+\begin{itemize}
+\item if $\theta\ge t_{hi}$, then $\mu$ lives on $[T_{lo},\theta]$ and $S_\theta=\int P_\theta\,d\mu\le C_\mu(\theta-T_{lo})/(L+1)^2\le s_L$;
+\item if $\theta\le t_{hi}-\Delta$ with $\Delta\le\ell$, then $S_\theta\ge\mu([\theta,t_{hi}])\ge c_\mu\Delta$.
+\end{itemize}
+Let $\Theta_L$ be the grid $\theta_{min}+i(T_{hi}-\theta_{min})/\lceil L^2\rceil$, $i=0,\dots,\lceil L^2\rceil$, and
+$\hat\theta$ its smallest point with $\hat S_\theta\le2s_L$ ($\hat\theta=T_{hi}$ if there is none). On the event
+$E=\{\max_{\theta\in\Theta_L}|\hat S_\theta-S_\theta|\le s_L/2\}$, the smallest grid point $\theta^*\ge t_{hi}$
+has $\hat S_{\theta^*}\le\frac32s_L$, so $\hat\theta\le\theta^*\le t_{hi}+(T_{hi}-\theta_{min})/L^2$; and every grid point
+$\theta\le t_{hi}-3s_L/c_\mu$ has $\hat S_\theta\ge\frac52s_L$, so $\hat\theta>t_{hi}-3s_L/c_\mu$ (for $L$ so large
+that $3s_L/c_\mu\le\ell$). Thus $|\hat\theta-t_{hi}|\le C'/L^2$ on $E$. Since $\tau^2=1/(2t_{hi})-\sigma^2a$ and
+$t\mapsto1/(2t)$ is Lipschitz with constant $1/(2\theta_{min}^2)$ on $[\theta_{min},T_{hi}]$,
+$|\hat\tau^2-\tau^2|\le C''/L^2$ on $E$, and always $|\hat\tau^2-\tau^2|\le\tau_+^2-\tau_-^2$.
+
+It remains to bound $P(E^c)$. Write $S_\theta=\sum_{j\le2L}\gamma_{\theta,j}J_j$ with $\sum_j|\gamma_{\theta,j}|\le\Gamma^{L+1}$
+(Lemma~\ref{lem:christoffel}) and $\hat S_\theta=\sum_j\gamma_{\theta,j}\hat J_j$, where $\hat J_j$ uses $K=4L$ and the
+range $[T_{lo},T_{hi}]$. As in the proof of Theorem~\ref{thm:known}, $|\E\hat J_j-J_j|\le(2L)!\,C^L/(4L+1)!\le C^L/L^{2L}$
+for $j\le2L$, and each summand of $\hat J_j$ is bounded by $b_j\le(2L)!\,C^L$. By Hoeffding's inequality and a union
+bound over $j\le2L$, with probability at least $1-1/n$,
+\[
+\max_{j\le2L}|\hat J_j-J_j|\le\frac{C^L}{L^{2L}}+(2L)!\,C^L\sqrt{\frac{2\log(2(2L+1)n)}n}.
+\]
+With $L=\lfloor\varepsilon\log n/\log\log n\rfloor$ and $\varepsilon<1/6$, $L^{2L}=n^{2\varepsilon+o(1)}$, $(2L)!\le(2L)^{2L}=n^{2\varepsilon+o(1)}$
+and $C^L\Gamma^{L+1}=n^{o(1)}$, so the right side times $\Gamma^{L+1}$ is at most $n^{-2\varepsilon+o(1)}+n^{-1/2+3\varepsilon}$
+for large $n$, which is below $s_L/2$, a multiple of $L^{-2}$. Hence $P(E^c)\le1/n$ and
+\[
+\E|\hat\tau^2-\tau^2|\le\frac{C''}{L^2}+\frac{\tau_+^2-\tau_-^2}n\le c_4\Bigl(\frac{\log\log n}{\log n}\Bigr)^2 .
+\]
+\paragraph{Upper bound for $M$.} $\widehat{\E V}$ from the proof of Theorem~\ref{thm:known}, built on
+$[T_{lo},T_{hi}]$, has error at most $\exp(-c_1\log n/\log\log n)$ without using $\tau^2$; so
+$\E|\hat M-M|\le\sigma^{-2}(\E|\widehat{\E V}-\E V|+\E|\hat\tau^2-\tau^2|)$ is of the same order as the error for $\tau^2$.
+
+\paragraph{Lower bound.} Fix $\tau_1^2$ in the interior of $[\tau_-^2,\tau_+^2]$, and let $\tau_2^2=\tau_1^2-\varepsilon$
+with $\varepsilon=c_0/L^2$. In both worlds the age law will be close to uniform on $[a,b]$. The precision density of
+the uniform age law is $\psi(t)=1/(2\sigma^2(b-a)t^2)$, whatever $\tau$, on the support $[\alpha_i,\beta_i]$ of world $i$,
+with $\alpha_i=1/(2(\tau_i^2+\sigma^2b))$, $\beta_i=1/(2(\tau_i^2+\sigma^2a))$. Since $\tau_2<\tau_1$,
+$\alpha_1<\alpha_2<\beta_1<\beta_2$ and $\alpha_2-\alpha_1,\beta_2-\beta_1\le C\varepsilon$. World 1 has precision density
+$\psi$ on $[\alpha_1,\beta_1]$. Let $\nu_s=-\psi\mathbf 1_{[\alpha_1,\alpha_2)}dt+\psi\mathbf1_{(\beta_1,\beta_2]}dt$, with total
+variation at most $C\varepsilon$, let $J=[\alpha_2,\beta_1]$ and
+\[
+r(t)=-\int K_\Wc(t,y)\,\nu_s(dy),\qquad t\in J,
+\]
+with $K_\Wc$ the reproducing kernel of $\Wc_L$ in $L^2(J)$. For $w\in\Wc_L$, $\int_Jw(t)K_\Wc(t,y)\,dt=w(y)$ for every
+$y>0$ (both sides are the same element of $\Wc_L$ evaluated at $y$), so $\nu=\nu_s+r\,dt$ satisfies $\int w\,d\nu=0$
+for all $w\in\Wc_L$; in particular $\nu(\R)=0$. The strips lie within distance $C\varepsilon$ of $J$, which in the
+variable $\sqrt t$ is at most $\ell_s/(2(2L-1)^2)$ once $c_0$ is small; Lemma~\ref{lem:kernel} then gives
+$\|r\|_J\le C\varepsilon L^2=Cc_0$. World 2 has precision density $\psi+\nu$: it is $\psi+r$ on $J$, $\psi$ on
+$(\beta_1,\beta_2]$, and zero on $[\alpha_1,\alpha_2)$, so it is supported exactly on $[\alpha_2,\beta_2]$, the precision
+support of $[a,b]$ under $\tau_2$. Its age density is $1/(b-a)+2\sigma^2t^2r(t)$ on the interior and $1/(b-a)$ near the top;
+for $c_0$ small enough it lies in $[c,C]$. Both worlds are therefore admissible.
+
+Their observation laws satisfy $\chi^2\le\kappa(A^L/L!)^2$ by Lemma~\ref{lem:chi2} on $[T_{lo},T_{hi}]$. The noise
+variances differ by $\varepsilon$. For $\E V$, by Lemma~\ref{lem:approx}(a) with $k=L-1$ on $[T_{lo},T_{hi}]$,
+$|\int\frac1{2t}d\nu|=|\int(\frac1{2t}-t^{1/2}p_{L-1}(t))\,d\nu|\le\|\nu\|_{TV}\sqrt{T_{hi}}C_\rho\rho^{-(L-1)}$,
+since $t^{1/2}p_{L-1}\in\Wc_L$. Here $\|\nu\|_{TV}\le\|\nu_s\|_{TV}+|J|\,\|r\|_J\le C\varepsilon+Cc_0\le C\varepsilon L^2$, so
+$|\int\frac1{2t}d\nu|\le C\varepsilon L^2\rho^{-L}\le\varepsilon/2$ for large $L$. Hence the mean ages differ by
+$|\Delta\E V+\varepsilon|/\sigma^2\ge\varepsilon/(2\sigma^2)$ for large $L$. With $L=L_n$ chosen as in the proof of
+Theorem~\ref{thm:known}, the two-point argument gives the lower bound $0.29\,c_0/L_n^2$ for $\tau^2$ and
+$0.29\,c_0/(2\sigma^2L_n^2)$ for $M$, and $L_n\le2\log n/\log\log n+1$.
+\qed
+
+\section{Programs}\label{app:programs}
+
+Five Python programs (Python 3.11, with numpy, scipy, mpmath and sympy) check the statements above; each writes its
+output to a text file, and each run gives the same output.
+\begin{itemize}
+\item \texttt{identities\_check.py} checks Lemma~\ref{lem:taylor} at 50 digits; Lemma~\ref{lem:extract} in exact
+rational arithmetic for $N\le20$; the identities of Lemma~\ref{lem:christoffel} exactly for $L\le30$ and the monotonicity
+and growth of $P_m$ on $[1,3]$ for $m\le60$; the lower bound of Lemma~\ref{lem:approx}(b) for the example parameters
+and $L\le6$ (by a linear program on a grid, which gives a value no larger than the true distance); and the geometric
+decay of Chebyshev truncation errors in Lemma~\ref{lem:approx}(a).
+\item \texttt{two\_point\_example.py} computes Table~\ref{tab:example} with point values of the Hellinger
+distances (40-digit quadrature), and \texttt{hellinger\_bound.py} recomputes the pairs with exact rational weights
+and certified upper bounds on the squared Hellinger distances, which give the entries of the table.
+\item \texttt{unknown\_noise\_check.py} builds the two worlds of the lower bound of Theorem~\ref{thm:unknown} for
+$L=2,\dots,14$ in 80-digit arithmetic and reports that the difference annihilates $\Wc_L$, that the relative
+interior correction stays bounded when $\varepsilon L^2$ is fixed, that $\E V$ changes by a negligible fraction of
+$\varepsilon$, and the Hellinger distance of the observation laws; and it applies the endpoint rule of the upper bound
+with exact moments, reporting $L^2|\hat\theta-t_{hi}|$.
+\item \texttt{alias\_check.py} checks Proposition~\ref{prop:alias} symbolically and by simulation, and
+Lemma~\ref{lem:hazard} by simulation.
+\end{itemize}
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{bs15} Belomestny, D., and Schoenmakers, J. (2015).
+Statistical Skorohod embedding problem: optimality and asymptotic normality.
+\emph{Statistics \& Probability Letters}, 104, 169--180.
+\href{https://doi.org/10.1016/j.spl.2015.05.015}{doi:10.1016/j.spl.2015.05.015}.
+
+\bibitem{bb18} Benhabib, J., and Bisin, A. (2018).
+Skewed wealth distributions: theory and empirics.
+\emph{Journal of Economic Literature}, 56(4), 1261--1291.
+\href{https://doi.org/10.1257/jel.20161390}{doi:10.1257/jel.20161390}.
+
+\bibitem{bbz11} Benhabib, J., Bisin, A., and Zhu, S. (2011).
+The distribution of wealth and fiscal policy in economies with finitely lived agents.
+\emph{Econometrica}, 79(1), 123--157.
+\href{https://doi.org/10.3982/ECTA8416}{doi:10.3982/ECTA8416}.
+
+\bibitem{blanchard85} Blanchard, O. J. (1985).
+Debt, deficits, and finite horizons.
+\emph{Journal of Political Economy}, 93(2), 223--247.
+\href{https://doi.org/10.1086/261297}{doi:10.1086/261297}.
+
+\bibitem{bm05} Butucea, C., and Matias, C. (2005).
+Minimax estimation of the noise level and of the deconvolution density in a semiparametric convolution model.
+\emph{Bernoulli}, 11(2), 309--340.
+\href{https://doi.org/10.3150/bj/1116340297}{doi:10.3150/bj/1116340297}.
+
+\bibitem{em11} Evans, M. R., and Majumdar, S. N. (2011).
+Diffusion with stochastic resetting.
+\emph{Physical Review Letters}, 106, 160601.
+\href{https://doi.org/10.1103/PhysRevLett.106.160601}{doi:10.1103/PhysRevLett.106.160601}.
+
+\bibitem{fan91} Fan, J. (1991).
+On the optimal rates of convergence for nonparametric deconvolution problems.
+\emph{Annals of Statistics}, 19(3), 1257--1272.
+\href{https://doi.org/10.1214/aos/1176348248}{doi:10.1214/aos/1176348248}.
+
+\bibitem{gllm16} Gabaix, X., Lasry, J.-M., Lions, P.-L., and Moll, B. (2016).
+The dynamics of inequality.
+\emph{Econometrica}, 84(6), 2071--2111.
+\href{https://doi.org/10.3982/ECTA13569}{doi:10.3982/ECTA13569}.
+
+\bibitem{kim14} Kim, A. K. H. (2014).
+Minimax bounds for estimation of normal mixtures.
+\emph{Bernoulli}, 20(4), 1802--1818.
+\href{https://doi.org/10.3150/13-BEJ542}{doi:10.3150/13-BEJ542}.
+
+\bibitem{mz99} Manrubia, S. C., and Zanette, D. H. (1999).
+Stochastic multiplicative processes with reset events.
+\emph{Physical Review E}, 59(5), 4945--4948.
+\href{https://doi.org/10.1103/PhysRevE.59.4945}{doi:10.1103/PhysRevE.59.4945}.
+
+\bibitem{matias02} Matias, C. (2002).
+Semiparametric deconvolution with unknown noise variance.
+\emph{ESAIM: Probability and Statistics}, 6, 271--292.
+\href{https://doi.org/10.1051/ps:2002015}{doi:10.1051/ps:2002015}.
+
+\bibitem{meister06} Meister, A. (2006).
+Density estimation with normal measurement error with unknown variance.
+\emph{Statistica Sinica}, 16(1), 195--211.
+
+\bibitem{nguyen26} Nguyen, T., Le, D., Bariletto, N., and Ho, N. (2026).
+Local latent recovery in infinite Gaussian mixtures: sharp near-polynomial rates.
+Preprint,
+\href{https://arxiv.org/abs/2612.13478}{arXiv:2612.13478}.
+
+\bibitem{rivlin90} Rivlin, T. J. (1990).
+\emph{Chebyshev Polynomials: From Approximation Theory to Algebra and Number Theory}, 2nd edition.
+New York: Wiley.
+
+\bibitem{schulmann21} Schulmann, V. (2021).
+Estimation of stopping times for stopped self-similar random processes.
+\emph{Statistical Inference for Stochastic Processes}, 24(2), 477--498.
+\href{https://doi.org/10.1007/s11203-020-09234-0}{doi:10.1007/s11203-020-09234-0}.
+
+\bibitem{teicher60} Teicher, H. (1960).
+On the mixture of distributions.
+\emph{Annals of Mathematical Statistics}, 31(1), 55--73.
+\href{https://doi.org/10.1214/aoms/1177705987}{doi:10.1214/aoms/1177705987}.
+
+\bibitem{trefethen19} Trefethen, L. N. (2019).
+\emph{Approximation Theory and Approximation Practice}, extended edition.
+Philadelphia: SIAM.
+\href{https://doi.org/10.1137/1.9781611975949}{doi:10.1137/1.9781611975949}.
+
+\bibitem{tsybakov09} Tsybakov, A. B. (2009).
+\emph{Introduction to Nonparametric Estimation}.
+New York: Springer.
+\href{https://doi.org/10.1007/b13794}{doi:10.1007/b13794}.
+
+\bibitem{wy16} Wu, Y., and Yang, P. (2016).
+Minimax rates of entropy estimation on large alphabets via best polynomial approximation.
+\emph{IEEE Transactions on Information Theory}, 62(6), 3702--3720.
+\href{https://doi.org/10.1109/TIT.2016.2548468}{doi:10.1109/TIT.2016.2548468}.
+
+\bibitem{wy20} Wu, Y., and Yang, P. (2020).
+Optimal estimation of Gaussian mixtures via denoised method of moments.
+\emph{Annals of Statistics}, 48(4), 1981--2007.
+\href{https://doi.org/10.1214/19-AOS1873}{doi:10.1214/19-AOS1873}.
+
+\end{thebibliography}
+\end{document}

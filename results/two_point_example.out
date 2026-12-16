@@ -1,0 +1,47 @@
+Example: ages in [1, 30] years, sigma = 0.25, tau = 0.5; precision t in [0.235294, 1.600000]
+L = 1: Delta E[V] = 6.2047e-01, Delta mean age = 9.9275e+00 years, atoms 2 and 1, largest moment mismatch 3.3e-15
+L = 2: Delta E[V] = 2.3323e-01, Delta mean age = 3.7317e+00 years, atoms 2 and 2, largest moment mismatch 3.3e-14
+L = 3: Delta E[V] = 9.1870e-02, Delta mean age = 1.4699e+00 years, atoms 3 and 2, largest moment mismatch 5.6e-14
+L = 4: Delta E[V] = 3.7143e-02, Delta mean age = 5.9429e-01 years, atoms 3 and 3, largest moment mismatch 9.3e-14
+L = 5: Delta E[V] = 1.5269e-02, Delta mean age = 2.4430e-01 years, atoms 4 and 3, largest moment mismatch 1.2e-14
+L = 6: Delta E[V] = 6.3509e-03, Delta mean age = 1.0161e-01 years, atoms 4 and 4, largest moment mismatch 1.1e-14
+L = 7: Delta E[V] = 2.6627e-03, Delta mean age = 4.2603e-02 years, atoms 5 and 4, largest moment mismatch 9.4e-16
+L = 8: Delta E[V] = 1.1252e-03, Delta mean age = 1.8004e-02 years, atoms 5 and 5, largest moment mismatch 4.2e-14
+L = 9: Delta E[V] = 4.7762e-04, Delta mean age = 7.6419e-03 years, atoms 6 and 5, largest moment mismatch 5.7e-16
+L = 10: Delta E[V] = 2.0340e-04, Delta mean age = 3.2545e-03 years, atoms 6 and 6, largest moment mismatch 1.6e-15
+
+Band |Y| <= B with B = 1
+  L   H^2 censored    H^2 uncensored
+  1   5.4784e-03      3.6865e-02
+  2   8.3205e-05      6.5964e-03
+  3   7.2531e-07      1.4864e-03
+  4   3.9725e-09      3.6353e-04
+  5   1.4661e-11      9.4747e-05
+  6   3.8788e-14      2.4849e-05
+  7   7.7971e-17      6.7218e-06
+  8   1.2547e-19      1.9599e-06
+  9   1.6042e-22      5.6436e-07
+  10   1.6629e-25      1.5708e-07
+  Le Cam lower bound on worst-case mean absolute error for mean age (years):
+    n =      1000: 1.339 (pair L = 2)
+    n =     10000: 0.672 (pair L = 3)
+    n =    100000: 0.541 (pair L = 3)
+    n =   1000000: 0.278 (pair L = 4)
+
+Band |Y| <= B with B = 2
+  L   H^2 censored    H^2 uncensored
+  1   2.8335e-02      3.6865e-02
+  2   3.1449e-03      6.5964e-03
+  3   2.9779e-04      1.4864e-03
+  4   2.0484e-05      3.6353e-04
+  5   1.0315e-06      9.4747e-05
+  6   3.8682e-08      2.4849e-05
+  7   1.1337e-09      6.7218e-06
+  8   2.7483e-11      1.9599e-06
+  9   5.3618e-13      5.6436e-07
+  10   8.4190e-15      1.5708e-07
+  Le Cam lower bound on worst-case mean absolute error for mean age (years):
+    n =      1000: 0.362 (pair L = 3)
+    n =     10000: 0.169 (pair L = 4)
+    n =    100000: 0.084 (pair L = 5)
+    n =   1000000: 0.041 (pair L = 6)

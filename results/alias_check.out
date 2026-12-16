@@ -1,0 +1,24 @@
+1. q/f - (1 + a^2 v/2 - a b tanh - a^2 v tanh^2) simplifies to: 0
+   a=1, b=0.3, v=0.5: integral of q = 1.0; a|b| + a^2 v/2 = 0.55
+   a=2, b=-0.2, v=0.1: integral of q = 1.0; a|b| + a^2 v/2 = 0.6
+   a=0.5, b=1, v=1.5: integral of q = 1.0; a|b| + a^2 v/2 = 0.6875
+   the minimum over u in [-1,1] of the concave quadratic is 1 - a|b| - a^2 v/2 (attained at u = sign(b))
+
+2. Fourier transform of the law at operational time s minus fhat: 0
+
+3. Monte Carlo with f = sech(x)/pi, b = 0.2, v = 0.6 (|b| + v/2 = 0.5 < 1)
+   h = 0.1 (cumulative intensity 0.3): KS distance to f = 0.00115 (n = 400000; 1.36/sqrt(n) = 0.00215)
+   h = 0.2 (cumulative intensity 0.6): KS distance to f = 0.00107 (n = 400000; 1.36/sqrt(n) = 0.00215)
+
+4. Point resets: h (v/2 p'' - p) for the Laplace density on x > 0 simplifies to 0;
+   the density integrates to one and has a kink at 0 whose flux jump equals the reset inflow h:
+   flux into 0 from both sides = h
+
+5. Lemma 1: inhomogeneous Poisson resets on the window [T-b, T-a], T = 40, a = 1, b = 30
+   theta: simulated 0.5611, exact 0.5609
+   u =  2.0: theta f/(1 - theta F) = 0.0488, r(T-u) = 0.0494
+   u =  5.0: theta f/(1 - theta F) = 0.0428, r(T-u) = 0.0431
+   u = 10.0: theta f/(1 - theta F) = 0.0246, r(T-u) = 0.0244
+   u = 20.0: theta f/(1 - theta F) = 0.0153, r(T-u) = 0.0149
+
+All checks passed.
