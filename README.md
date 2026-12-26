@@ -60,10 +60,7 @@ The modeling work in this paper was carried out by the author with the use of tw
 and Claude Fable 5.2 (Anthropic), under the author's direction and step-by-step guidance. The author chose the
 problem, directed the work at each stage, decided which results to pursue and set the standards of verification.
 Under that direction the AI systems were used to derive and check the proofs, to write the programs, to run the
-computations and to draft the text. The author has read the statements of the results and followed the overall
-structure of the proofs, but has not checked every argument line by line. The line-by-line verification was
-delegated to a second AI system, Claude Fable 5.2, which checked the arguments separately and corrected them where
-needed. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.
+computations and to draft the text. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.
 
 The views expressed are those of the author and do not necessarily represent the views of the IMF, its Executive
 Board, or IMF management.
